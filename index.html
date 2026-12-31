@@ -1,1 +1,71 @@
-R ;     del.onclick = () => { input = input.slice(0, -1); renderDots(); };     padEl.append(clr, z, del);     renderDots();      function playChime() {       try {         const ctx = new (window.AudioContext || window.webkitAudioContext)();         const notes = [523.25, 659.25, 783.99, 1046.5];         notes.forEach((freq, idx) => {           const osc = ctx.createOscillator();           const gain = ctx.createGain();           osc.type = "triangle";           osc.frequency.value = freq;           gain.gain.setValueAtTime(0.06, ctx.currentTime + idx * 0.12);           gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + idx * 0.12 + 0.45);           osc.connect(gain); gain.connect(ctx.destination);           osc.start(ctx.currentTime + idx * 0.12);           osc.stop(ctx.currentTime + idx * 0.12 + 0.5);         });       } catch (e) {}     }      function pressKey(k) {       if (input.length >= 4) return;       input += k;       renderDots();       if (input.length === 4) {         if (input === PASSCODE) {           playChime();           document.getElementById("lock-msg").textContent = "আনলক হয়েছে! ✨";           setTimeout(() => go("step-ask"), 450);         } else {           document.getElementById("lock-msg").textContent = "ভুল পাসকোড! 2027 দিন";           setTimeout(() => { input = ""; renderDots(); }, 500);         }       }     }      function go(id) {       document.querySelectorAll(".card").forEach(c => c.classList.add("hidden"));       document.getElementById(id).classList.remove("hidden");       if (id === "step-count") startCountdown();       if (id === "step-wish") burstConfetti(110);     }      function startExperience() {       playChime();       go("step-count");     }      function startCountdown() {       let n = 5;       const el = document.getElementById("count-num");       el.textContent = n;       const t = setInterval(() => {         n--;         if (n <= 0) {           clearInterval(t);           go("step-wish");         } else {           el.textContent = n;         }       }, 900);     }      function reveal(el, text) {       el.classList.add("open");       el.textContent = text;       burstConfetti(28);     }      function releaseLantern() {       const icon = document.getElementById("lantern-icon");       icon.style.transition = "transform 1.5s ease, opacity 1.5s ease";       icon.style.transform = "translateY(-110px) scale(0.65)";       icon.style.opacity = "0.15";       burstConfetti(60);     }      let dodges = 0;     function dodge() {       dodges++;       const btn = document.getElementById("rutContent = "দারুণ! শুভ নববর্ষ ২০২৭ 🎉✨";     } 5", "#34d399", "#38bdf8"];       for (let i = 0; i < count; i++) {         parts.push({           x: canvas.width / 2 + (Math.random() * 120 - 60),           y: canvas.height / 2,           vx: Math.random() * 10 - 5,           vy: Math.random() * -10 - 2,           size: Math.random() * 7 + 4,           color: colors[Math.floor(Math.random() * colors.length)],           life: 90 + Math.random() * 40         });       }     }      (function loop() {       c.clearRect(0, 0, canvas.width, canvas.height);       parts = parts.filter(p => p.life > 0);       for (const p of parts) {         p.x += p.vx; p.y += p.vy; p.vy += 0.22; p.life--;         c.fillStyle = p.color;         c.fillRect(p.x, p.y, p.size, p.size * 0.7);       }       requestAnimationFrame(loop);     })();   </script> </body> </html>
+করে নিতে পারবেন:
+
+<!DOCTYPE html>
+
+<html lang="bn">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+
+content="width=device-width, initial-scale=1.0">
+
+<title>নতুন বছর</title>
+
+</head>
+
+<body>
+
+<script>
+
+// আপনাwindow.onload = () => {
+  const inputEl = document.getElementById("input");
+  const lockMsg = document.getElementById("lock-msg");
+  
+  let input = "";
+  
+  del.onclick = () => {
+    input = input.slice(0, -1);
+    lockMsg.textContent = "";
+  };
+
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  const notes = [523.25, 659.25, 783.99, 1046.50];
+
+  const playChime = (freq) => {
+    try {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.value = freq;
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + idx * 0.12);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + idx * 0.12);
+      osc.stop(ctx.currentTime + idx * 0.12 + 0.45);
+    } catch (e) {
+    }
+  };
+
+  const renderDots = () => {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    parts = parts.filter(p => p.life > 0);
+    for (const p of parts) {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.22;
+      p.life -= 0.01;
+      ctx.fillStyle = p.color;
+      ctx.fillRect(p.x, p.y, p.size, p.size * 0.7);
+    }
+    requestAnimationFrame(renderDots);
+  };
+};র মূল কোডটি এখানে বসান
+
+</script>
+
+</body>
+
+</html>
