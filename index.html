@@ -1,93 +1,468 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>New Year</title>
-    <style>
-        body {
-            background-color: #0d1117;
-            color: #ffffff;
-            font-family: Arial, sans-serif;
-            margin: 0;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            height: 100vh;
-            overflow: hidden;
-        }
-        #canvas {
-            display: block;
-            width: 100%;
-            height: 100%;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>New Year 2027 Surprise</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 16px;
+      background: radial-gradient(circle at top, #2c1654, #140b24 70%, #090412);
+      overflow: hidden; position: relative; color: #2d1b36;
+    }
+
+    /* Fireworks Canvas */
+    #fw-canvas {
+      position: fixed; inset: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 1;
+    }
+
+    /* Floating Lanterns in Sky */
+    .sky-lantern {
+      position: fixed; bottom: -60px; font-size: 32px; z-index: 2;
+      pointer-events: none; text-align: center;
+      animation: floatUp 7s ease-in forwards;
+    }
+    .sky-lantern span {
+      display: block; font-size: 11px; color: #ffe8a3; font-weight: 700;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.8); white-space: nowrap;
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(0.8); opacity: 0; }
+      10% { opacity: 1; }
+      100% { transform: translateY(-115vh) translateX(20px) scale(1.1); opacity: 0; }
+    }
+
+    /* Main Card */
+    .card {
+      position: relative; z-index: 10; width: 100%; max-width: 400px;
+      background: rgba(255, 255, 255, 0.96); border-radius: 26px;
+      padding: 26px 22px; text-align: center;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+      animation: popIn 0.35s ease;
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.92); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .hidden { display: none !important; }
+
+    h2, h3 { margin: 8px 0; color: #b5174e; }
+    .sub { font-size: 13px; color: #666; margin-bottom: 12px; }
+    .live-timer {
+      display: inline-block; background: #fff0f5; color: #d6336c;
+      padding: 6px 14px; border-radius: 99px; font-size: 12px; font-weight: 700; margin-bottom: 12px;
+    }
+
+    /* Passcode Dots */
+    .dots { display: flex; justify-content: center; gap: 12px; margin: 14px 0 18px; }
+    .dot {
+      width: 40px; height: 40px; border-radius: 12px; border: 2px solid #f0b6ca;
+      display: grid; place-items: center; font-size: 24px; color: #d6336c; background: #fff;
+    }
+    .dot.filled { border-color: #d6336c; background: #fff0f5; }
+
+    /* Keypad */
+    .pad {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+      max-width: 240px; margin: 0 auto 12px;
+    }
+    .key {
+      border: 1.5px solid #eee; background: #fff; border-radius: 50%;
+      width: 60px; height: 60px; margin: 0 auto; font-size: 20px; font-weight: 700;
+      color: #333; cursor: pointer; box-shadow: 0 3px 8px rgba(0,0,0,0.06);
+      transition: 0.15s;
+    }
+    .key:active { transform: scale(0.92); background: #fff0f5; border-color: #d6336c; }
+
+    /* Buttons */
+    button.action {
+      border: 0; border-radius: 99px; padding: 12px 24px; font-size: 15px;
+      font-weight: 800; cursor: pointer; transition: 0.2s;
+    }
+    .btn-pink {
+      background: linear-gradient(135deg, #ff4d8d, #d6336c); color: #fff;
+      box-shadow: 0 6px 18px rgba(214, 51, 108, 0.35); margin-top: 10px;
+    }
+    .btn-green {
+      background: linear-gradient(135deg, #28a745, #198754); color: #fff;
+      box-shadow: 0 5px 15px rgba(25, 135, 84, 0.3);
+    }
+    .btn-red {
+      background: linear-gradient(135deg, #ff5e6c, #dc3545); color: #fff;
+      box-shadow: 0 5px 15px rgba(220, 53, 69, 0.3);
+    }
+    .row { display: flex; gap: 14px; justify-content: center; align-items: center; margin-top: 18px; flex-wrap: wrap; }
+
+    /* Ring Countdown */
+    .ring-wrap { position: relative; width: 130px; height: 130px; margin: 18px auto; }
+    .ring-num {
+      position: absolute; inset: 0; display: grid; place-items: center;
+      font-size: 50px; font-weight: 900; color: #d6336c;
+    }
+    .ring-svg { transform: rotate(-90deg); width: 130px; height: 130px; }
+
+    /* Year Change */
+    .year-text {
+      font-size: 56px; font-weight: 900; letter-spacing: 2px;
+      background: linear-gradient(135deg, #f59f00, #ffd43b, #e8590c);
+      -webkit-background-clip: text; color: transparent; margin: 10px 0;
+    }
+
+    /* Wish Letter */
+    .letter {
+      text-align: left; background: #fff5f8; border: 1.5px solid #ffd6e5;
+      padding: 16px; border-radius: 16px; font-size: 13.5px; line-height: 1.6;
+      max-height: 230px; overflow-y: auto; margin: 12px 0; color: #3d2433;
+    }
+
+    /* Promise Cards */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0; }
+    .promise {
+      background: linear-gradient(135deg, #ff6b8b, #ff8e53); color: #fff;
+      border-radius: 16px; padding: 14px 10px; min-height: 100px;
+      display: grid; place-items: center; font-weight: 700; font-size: 13px;
+      cursor: pointer; transition: 0.25s; box-shadow: 0 6px 14px rgba(255, 107, 139, 0.3);
+    }
+    .promise.opened {
+      background: #fff5f8; color: #b5174e; border: 2px solid #ff6b8b;
+      font-size: 12.5px; line-height: 1.4;
+    }
+
+    /* Lantern List */
+    .wish-list { text-align: left; font-size: 13px; color: #444; margin: 12px 0; padding: 0 10px; }
+    .wish-item { margin: 6px 0; animation: popIn 0.4s ease; }
+
+    /* Popup Modal */
+    .modal {
+      position: fixed; inset: 0; background: rgba(15, 5, 30, 0.65);
+      display: grid; place-items: center; z-index: 50; padding: 16px;
+    }
+    .modal-box {
+      background: #fff; border-radius: 24px; padding: 26px 22px; width: 100%; max-width: 340px;
+      text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.4); animation: popIn 0.25s ease;
+    }
+  </style>
 </head>
 <body>
-    <canvas id="canvas"></canvas>
-    <script>
-        const canvas = document.getElementById('canvas');
-        const ctx = canvas.getContext('2d');
 
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
+  <canvas id="fw-canvas"></canvas>
 
-        const particles = [];
+  <!-- 1. Passcode Lock Screen -->
+  <div class="card" id="step-lock">
+    <div style="font-size: 46px; margin-bottom: 4px;">🔐✨</div>
+    <h2>Enter a passcode</h2>
+    <div class="sub">💌 New Year Surprise for My Love</div>
+    <div class="live-timer" id="live-timer">Loading 2027 countdown...</div>
+    <div class="dots" id="dots"></div>
+    <div class="pad" id="pad"></div>
+    <div style="font-size:12px; color:#888; cursor:pointer; margin-bottom:6px;" onclick="clearPin()">↻ Clear digits</div>
+    <button class="action btn-pink" style="width:100%;" onclick="checkPin()">UNLOCK</button>
+    <div style="font-size:11px; color:#aaa; margin-top:8px;">(Hint: 2027)</div>
+  </div>
 
-        class Particle {
-            constructor(x, y) {
-                this.x = x;
-                this.y = y;
-                this.size = Math.random() * 5 + 2;
-                this.speedX = Math.random() * 3 - 1.5;
-                this.speedY = Math.random() * 3 - 1.5;
-                this.color = `hsl(${Math.random() * 360}, 100%, 75%)`;
-                this.alpha = 1;
-            }
+  <!-- 2. Wrong Passcode Screen -->
+  <div class="card hidden" id="step-wrong">
+    <h2 style="color:#a61e4d;">WRONG PASSCODE!</h2>
+    <div style="font-size: 64px; margin: 14px 0;">🐻😢</div>
+    <div class="sub">Oops! Hint: It's the new year (<b>2027</b>)</div>
+    <button class="action btn-pink" onclick="go('step-lock')">TRY AGAIN</button>
+  </div>
 
-            update() {
-                this.x += this.speedX;
-                this.y += this.speedY;
-                this.alpha -= 0.02;
-            }
+  <!-- 3. Ask to See Surprise -->
+  <div class="card hidden" id="step-ask">
+    <h3>I made something special for u to start 2027, do u want to see? 🎁</h3>
+    <div style="font-size: 66px; margin: 16px 0;">🧸💕🐻</div>
+    <div class="row">
+      <button class="action btn-green" onclick="startCountdown()">YES</button>
+      <button class="action btn-red" onclick="go('step-why-no')">NO</button>
+    </div>
+  </div>
 
-            draw() {
-                ctx.save();
-                ctx.globalAlpha = Math.max(this.alpha, 0);
-                ctx.fillStyle = this.color;
-                ctx.beginPath();
-                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.restore();
-            }
-        }
+  <!-- 4. Why Did You Click No? -->
+  <div class="card hidden" id="step-why-no">
+    <h2>Why did u click no?! 😤</h2>
+    <div style="font-size: 66px; margin: 14px 0;">🐱💢</div>
+    <div class="sub">You have to see this surprise! Click try again 👀</div>
+    <button class="action btn-pink" onclick="go('step-ask')">TRY AGAIN</button>
+  </div>
 
-        function createExplosion(x, y) {
-            for (let i = 0; i < 50; i++) {
-                particles.push(new Particle(x, y));
-            }
-        }
+  <!-- 5. Counting Down -->
+  <div class="card hidden" id="step-count">
+    <h3>Counting down to 2027 with you... ⏳</h3>
+    <div class="ring-wrap">
+      <svg class="ring-svg" viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r="52" stroke="#f5d0de" stroke-width="10" fill="none" />
+        <circle id="ring-prog" cx="60" cy="60" r="52" stroke="#ff5e6c" stroke-width="10" fill="none"
+          stroke-dasharray="326.7" stroke-dashoffset="0" stroke-linecap="round" style="transition: stroke-dashoffset 0.9s linear;" />
+      </svg>
+      <div class="ring-num" id="count-num">10</div>
+    </div>
+    <div class="sub">Close your eyes & make a wish before it hits zero 🙈💫</div>
+  </div>
 
-        canvas.addEventListener('click', (e) => {
-            createExplosion(e.clientX, e.clientY);
+  <!-- 6. Happy New Year 2026 -> 2027 -->
+  <div class="card hidden" id="step-year">
+    <h3 id="hny-title" style="letter-spacing:1px;">HAPPY NEW YEAR</h3>
+    <div class="year-text" id="year-num">2026</div>
+    <div class="sub" id="year-sub">Bye bye 2026 👋</div>
+    <div style="font-size: 38px; margin: 12px 0;">🥂 ❤️‍🔥 🍾</div>
+    <button class="action btn-pink" onclick="go('step-wish')">CLICK ME</button>
+  </div>
+
+  <!-- 7. My Wish For Us -->
+  <div class="card hidden" id="step-wish">
+    <h2>MY WISH FOR US</h2>
+    <div class="letter">
+      <b>💌 Happy New Year 2027, My Love! 💕</b><br><br>
+      Another year is ending, and the best part of it was you. Every laugh, every late-night talk, every tiny fight and every making-up after it — 2026 was beautiful only because you were in it. 🥹❤️<br><br>
+      As 2027 begins, I don't want anything new except more of us. More memories, more adventures, more silly moments, and more reasons to fall for you again and again. ✨<br><br>
+      May Allah bless our love with barakah, keep us together always, protect you from every sadness, and fill this new year with health, peace and endless smiles for you. Ameen. 🤲<br><br>
+      <b>New year, same us — just stronger. 💍 Happy New Year, my forever! 🥂💕</b>
+    </div>
+    <button class="action btn-pink" onclick="go('step-promises')">CLICK ME</button>
+  </div>
+
+  <!-- 8. 4 Promises -->
+  <div class="card hidden" id="step-promises">
+    <h3>My 4 promises for 2027 💗</h3>
+    <div class="sub">Tap each card to open it</div>
+    <div class="grid-2">
+      <div class="promise" onclick="openPromise(this, 'I’ll hold your hand through all 12 months of 2027 🤝')">💌<br>PROMISE 1</div>
+      <div class="promise" onclick="openPromise(this, 'More late-night talks, less overthinking 🌙')">🌙<br>PROMISE 2</div>
+      <div class="promise" onclick="openPromise(this, 'I’ll make you smile every single day 😊')">😊<br>PROMISE 3</div>
+      <div class="promise" onclick="openPromise(this, 'Every dua of mine will have your name in it 🤲')">🤲<br>PROMISE 4</div>
+    </div>
+    <button class="action btn-pink" onclick="go('step-hug')">CLICK ME</button>
+  </div>
+
+  <!-- 9. First Hug -->
+  <div class="card hidden" id="step-hug">
+    <h3>First hug of 2027 is yours! 🤗</h3>
+    <div style="font-size: 74px; margin: 20px 0;">🐻🫂🧸</div>
+    <div style="font-weight:800; color:#b5174e; letter-spacing:1px; margin-bottom:10px;">ALL YEAR, EVERY YEAR 💕</div>
+    <button class="action btn-pink" onclick="go('step-lantern')">CLICK ME</button>
+  </div>
+
+  <!-- 10. Sky Lanterns -->
+  <div class="card hidden" id="step-lantern">
+    <h3>Let’s send 3 wishes to the sky 🏮</h3>
+    <div style="font-size: 64px; margin: 10px 0;">🏮</div>
+    <div class="wish-list" id="wish-list"></div>
+    <button class="action btn-pink" id="lantern-btn" onclick="releaseLantern()">RELEASE LANTERN</button>
+    <button class="action btn-green hidden" id="last-thing-btn" style="margin-top:10px;" onclick="go('step-final')">ONE LAST THING →</button>
+  </div>
+
+  <!-- 11. Final Proposal -->
+  <div class="card hidden" id="step-final">
+    <h3>Will you be mine in 2027 & forever? 💍</h3>
+    <div style="font-size: 66px; margin: 14px 0;">🐱💕🐈</div>
+    <div class="row" style="min-height: 70px;">
+      <button class="action btn-green" id="yes-final-btn" onclick="finalYes()">YES!</button>
+      <button class="action btn-red" id="no-final-btn" onclick="finalNo()">NO</button>
+    </div>
+    <div class="sub" id="no-hint" style="margin-top:10px; font-weight:700; color:#d6336c;"></div>
+  </div>
+
+  <!-- Popup: No not allowed -->
+  <div class="modal hidden" id="modal-oops">
+    <div class="modal-box">
+      <div style="font-size: 46px;">😜</div>
+      <h2 style="color:#d6336c;">Oops!</h2>
+      <div class="sub" style="font-size:15px;">Nice try! "No" is not allowed in 2027 😝</div>
+      <button class="action btn-pink" onclick="closeModal('modal-oops')">OK</button>
+    </div>
+  </div>
+
+  <!-- Popup: Yayyy -->
+  <div class="modal hidden" id="modal-yay">
+    <div class="modal-box">
+      <div style="font-size: 50px;">💍</div>
+      <h2 style="color:#d6336c;">Yayyy! 🎉💗</h2>
+      <div class="sub" style="font-size:14.5px; line-height:1.5;">
+        Then it’s official — 2027 and every year after belongs to us! Happy New Year, my love! 🥂✨
+      </div>
+      <div class="row">
+        <button class="action btn-pink" style="margin:0;" onclick="closeModal('modal-yay')">OK</button>
+        <button class="action" style="background:#f1f3f5; color:#333;" onclick="location.reload()">REPLAY ↻</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* 1. Fireworks Background */
+    const canvas = document.getElementById('fw-canvas');
+    const ctx = canvas.getContext('2d');
+    let W, H, particles = [];
+    function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+    window.addEventListener('resize', resize); resize();
+
+    function burst(x, y, count = 45) {
+      const colors = ['#ff4d8d', '#ffd43b', '#4dabf7', '#69db7c', '#ff8787', '#e599f7', '#ffffff'];
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = Math.random() * 4.2 + 1.2;
+        particles.push({
+          x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
+          life: 1, decay: Math.random() * 0.018 + 0.012,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          size: Math.random() * 2.5 + 1.2
         });
+      }
+    }
+    function animateFW() {
+      ctx.clearRect(0, 0, W, H);
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx; p.y += p.vy; p.vy += 0.05; p.life -= p.decay;
+        if (p.life <= 0) { particles.splice(i, 1); continue; }
+        ctx.globalAlpha = p.life;
+        ctx.fillStyle = p.color;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
+      }
+      requestAnimationFrame(animateFW);
+    }
+    animateFW();
+    setInterval(() => burst(Math.random() * W * 0.8 + W * 0.1, Math.random() * H * 0.45 + 40, 35), 1400);
+    window.addEventListener('click', (e) => burst(e.clientX, e.clientY, 28));
 
-        function animate() {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            for (let i = particles.length - 1; i >= 0; i--) {
-                const p = particles[i];
-                p.update();
-                p.draw();
-                if (p.alpha <= 0) {
-                    particles.splice(i, 1);
-                }
-            }
-            requestAnimationFrame(animate);
+    /* 2. Live Countdown to 2027 */
+    function updateLiveTimer() {
+      const target = new Date('2027-01-01T00:00:00').getTime();
+      const diff = target - Date.now();
+      const el = document.getElementById('live-timer');
+      if (diff <= 0) { el.textContent = '🎉 Happy New Year 2027!'; return; }
+      const d = Math.floor(diff / 86400000);
+      const h = Math.floor((diff % 86400000) / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+      el.textContent = `⏳ ${d}d ${h}h ${m}m ${s}s to 2027`;
+    }
+    updateLiveTimer(); setInterval(updateLiveTimer, 1000);
+
+    /* 3. Passcode Logic (Includes 0!) */
+    const PASS = '2027';
+    let pin = '';
+    const dotsEl = document.getElementById('dots');
+    const padEl = document.getElementById('pad');
+
+    function renderDots() {
+      dotsEl.innerHTML = '';
+      for (let i = 0; i < 4; i++) {
+        const d = document.createElement('div');
+        d.className = 'dot' + (i < pin.length ? ' filled' : '');
+        d.textContent = i < pin.length ? '•' : '';
+        dotsEl.appendChild(d);
+      }
+    }
+    const keys = ['1','2','3','4','5','6','7','8','9','*','0','#'];
+    keys.forEach(k => {
+      const b = document.createElement('button');
+      b.className = 'key'; b.textContent = k;
+      b.onclick = () => {
+        if (k === '*' || k === '#') return;
+        if (pin.length < 4) { pin += k; renderDots(); }
+      };
+      padEl.appendChild(b);
+    });
+    function clearPin() { pin = ''; renderDots(); }
+    function checkPin() {
+      if (pin === PASS) { burst(W / 2, H / 2, 65); go('step-ask'); }
+      else { pin = ''; renderDots(); go('step-wrong'); }
+    }
+    renderDots();
+
+    /* Navigation */
+    function go(id) {
+      document.querySelectorAll('.card').forEach(c => c.classList.add('hidden'));
+      document.getElementById(id).classList.remove('hidden');
+      if (id === 'step-year') {
+        burst(W * 0.25, H * 0.25, 50); burst(W * 0.75, H * 0.25, 50);
+        setTimeout(() => {
+          document.getElementById('year-num').textContent = '2027';
+          document.getElementById('year-sub').textContent = 'Hello 2027 with you 💫 My Love ✨';
+          burst(W / 2, H * 0.2, 70);
+        }, 1400);
+      }
+    }
+
+    /* 4. Countdown 10 -> 0 */
+    function startCountdown() {
+      go('step-count');
+      let c = 10;
+      const numEl = document.getElementById('count-num');
+      const prog = document.getElementById('ring-prog');
+      const total = 326.7;
+      numEl.textContent = c;
+      prog.style.strokeDashoffset = 0;
+      const t = setInterval(() => {
+        c--;
+        if (c <= 0) {
+          clearInterval(t);
+          prog.style.strokeDashoffset = total;
+          go('step-year');
+        } else {
+          numEl.textContent = c;
+          prog.style.strokeDashoffset = total * (1 - c / 10);
         }
+      }, 900);
+    }
 
-        animate();
-    </script>
+    /* 5. Promises */
+    function openPromise(el, text) {
+      if (el.classList.contains('opened')) return;
+      el.classList.add('opened');
+      el.innerHTML = text;
+      burst(W / 2, H / 2, 22);
+    }
+
+    /* 6. Lantern Wishes */
+    const wishes = [
+      'May we laugh more in 2027 😂💕',
+      'May every dua for us come true 🤲',
+      'May this be our best year yet ✨'
+    ];
+    let wIndex = 0;
+    function releaseLantern() {
+      if (wIndex >= wishes.length) return;
+      const text = wishes[wIndex];
+      const list = document.getElementById('wish-list');
+      const item = document.createElement('div');
+      item.className = 'wish-item';
+      item.textContent = '🏮 ' + text;
+      list.appendChild(item);
+
+      const fly = document.createElement('div');
+      fly.className = 'sky-lantern';
+      fly.style.left = (Math.random() * 65 + 15) + '%';
+      fly.innerHTML = `🏮<span>${text}</span>`;
+      document.body.appendChild(fly);
+      setTimeout(() => fly.remove(), 7000);
+
+      wIndex++;
+      if (wIndex >= wishes.length) {
+        document.getElementById('lantern-btn').classList.add('hidden');
+        document.getElementById('last-thing-btn').classList.remove('hidden');
+      }
+    }
+
+    /* 7. Final Question */
+    let noCount = 0;
+    const hints = ['Nope, not happening 🙈', 'Hehe, catch me if u can 😜', 'Try the green one 👉💚'];
+    function finalNo() {
+      noCount++;
+      document.getElementById('modal-oops').classList.remove('hidden');
+      document.getElementById('no-hint').textContent = hints[Math.min(noCount - 1, hints.length - 1)];
+      const yesBtn = document.getElementById('yes-final-btn');
+      yesBtn.style.transform = `scale(${1 + noCount * 0.18})`;
+    }
+    function finalYes() {
+      burst(W * 0.3, H * 0.3, 60); burst(W * 0.7, H * 0.3, 60);
+      setTimeout(() => burst(W / 2, H * 0.25, 70), 400);
+      document.getElementById('modal-yay').classList.remove('hidden');
+    }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+  </script>
 </body>
 </html>
